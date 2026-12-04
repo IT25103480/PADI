@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E5A47">
+<title>Padi – Daily Wage Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link id="scriptFont" rel="stylesheet" href="">
+<style>
+/* ===== THEME ===== */
+:root{--script:"Inter";
+--g:#1E5A47;--g2:#174838;--gt:#FFFFFF;--mint:#E3EFE9;--orange:#F0A13A;--orange2:#D9861C;
+--bg:#F2F4F2;--card:#FFFFFF;--ink:#14221C;--soft:#5E6B65;--line:#E1E6E3;--field:#F6F8F6;--red:#C24A3A;--ok:#1E7A4C}
+:root[data-theme=dark]{--g:#2E7A61;--g2:#25654F;--mint:#1B3129;--bg:#0E1714;--card:#16231E;--ink:#ECF2EF;--soft:#9DB0A7;--line:#263832;--field:#1B2A24;--red:#E77B6B;--ok:#5FCB92}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--g:#2E7A61;--g2:#25654F;--mint:#1B3129;--bg:#0E1714;--card:#16231E;--ink:#ECF2EF;--soft:#9DB0A7;--line:#263832;--field:#1B2A24;--red:#E77B6B;--ok:#5FCB92}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,var(--script),system-ui,sans-serif;overflow-x:clip}
+html[lang=ur] body{line-height:2}html[lang=dz] body{line-height:1.8}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+/* ===== HEADER ===== */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 18px 10px;background:var(--bg);position:sticky;top:0;z-index:5}
+.brand b{display:block;font-size:22px;font-weight:800;color:var(--g);line-height:1.1}
+.brand small{font-size:12px;color:var(--soft)}
+.tools{display:flex;gap:6px;align-items:center}
+.pill{min-height:40px;max-width:130px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ibtn svg{width:20px;height:20px}
+main{padding:4px 16px 16px}
+/* ===== COMMON ===== */
+h1{font-size:24px;line-height:1.25;margin:8px 0 2px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.card h3{margin:0 0 2px;font-size:16px}
+.card .hint{color:var(--soft);font-size:13px;margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.row b{white-space:nowrap}
+.row .na{color:var(--soft);font-size:14px}
+.btn{min-height:50px;width:100%;border-radius:14px;border:0;background:var(--g);color:var(--gt);font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 16px}
+.btn.out{background:var(--card);color:var(--g);border:1.5px solid var(--g)}
+.btn.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--red)}
+.btn svg{width:20px;height:20px}
+.stack{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select{min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:16px}
+input[type=range]{padding:0;accent-color:var(--g)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.link{background:none;border:0;color:var(--g);font-weight:700;cursor:pointer;padding:8px;font-size:15px}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:8px 0}
+.err{color:var(--red);font-size:14px;font-weight:600;min-height:20px}
+.money{white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block}
+/* ===== SPLASH ===== */
+.splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;gap:10px;text-align:center}
+.logo{width:150px;height:150px;border-radius:36px;background:var(--g);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 40px #1E5A4740}
+.logo svg{width:96px;height:96px}
+.splash .name{font-size:44px;font-weight:800;color:var(--g);margin-top:14px;line-height:1}
+.splash .dwb{letter-spacing:.12em;font-size:13px;font-weight:700;color:var(--soft)}
+.splash .acts{width:100%;max-width:340px;display:grid;gap:10px;margin-top:34px}
+.authwrap{padding:24px 18px}
+/* ===== HOME ===== */
+.mh{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
+.mh b{font-size:18px}
+.saved{font-size:12px;color:var(--g);font-weight:700}
+.owed{background:var(--g);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px}
+.owed .k{font-size:14px;opacity:.9}
+.owed .v{font-size:40px;font-weight:800;line-height:1.15}
+.owed .s{font-size:13px;opacity:.85;margin:2px 0 12px}
+.hear{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#14221C;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.hear svg{width:18px;height:18px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.qhead h2{font-size:17px;margin:0}
+.qhead small{color:var(--soft);font-size:13px}
+.dnav{display:flex;gap:6px}
+.dnav button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.dnav button:disabled{opacity:.35}
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.mark{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:14px;cursor:pointer}
+.mark svg{width:30px;height:30px}
+.mark.on{border-color:var(--g);background:var(--mint);box-shadow:inset 0 0 0 1.5px var(--g)}
+/* ===== CALENDAR ===== */
+.cnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cnav b{font-size:16px}
+.cnav button{width:36px;height:36px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{text-align:center;font-size:12px;color:var(--soft);font-weight:600;padding-bottom:4px}
+.cell{aspect-ratio:1;border-radius:10px;border:0;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer;padding:0;position:relative}
+.cell.full{background:var(--g);color:#fff}
+.cell.half{background:var(--orange);color:#14221C}
+.cell.absent{background:var(--line);color:var(--soft)}
+.cell.full::after,.cell.half::after{content:"";width:4px;height:4px;border-radius:2px;background:currentColor;margin-top:2px}
+.cell.today{box-shadow:0 0 0 2px var(--ink)}
+.cell:disabled{opacity:.45;cursor:default}
+.cell.blank{visibility:hidden}
+.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--soft);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
+/* ===== PAYMENTS ===== */
+.mint{background:var(--mint);border-radius:18px;padding:16px;margin-bottom:14px}
+.mint .k{font-size:13px;color:var(--g);font-weight:700}
+.mint .v{font-size:32px;font-weight:800}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.prow:first-child{border-top:0}
+.del{width:34px;height:34px;border-radius:10px;border:0;background:var(--field);color:var(--soft);cursor:pointer;font-size:18px}
+.amtin{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding-inline-start:12px}
+.amtin span{color:var(--soft);font-weight:600}
+.amtin input{border:0;flex:1;background:transparent}
+/* ===== STATEMENT ===== */
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#FCE9C9;color:#8A5A0B}
+.badge.ok{background:#D3EFDF;color:#166B3A}.badge.no{background:#F7D9D3;color:#9A2F21}
+.tot b{color:var(--g)}
+/* ===== ACCOUNT ===== */
+.gcard{background:var(--g);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.gcard b{display:block;font-size:16px}.gcard span{font-size:13px;opacity:.85}
+.vinfo{font-size:13px;padding:10px 12px;border-radius:12px;background:var(--field)}
+.vinfo.warn{border-inline-start:4px solid var(--orange)}.vinfo.good{border-inline-start:4px solid var(--ok)}
+.switch{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.switch input{width:46px;height:26px;min-height:0;accent-color:var(--g)}
+/* ===== TABS / SHEET / TOAST ===== */
+.tabs[hidden]{display:none!important}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6}
+.tabs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:480px;padding:6px 8px 10px;gap:6px}
+.tabs button{border:0;background:none;color:var(--soft);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:14px;cursor:pointer;line-height:1.2}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{background:var(--mint);color:var(--g)}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:10}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs" hidden><div id="tabsIn"></div></nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* =========================================================
+   PADI – Daily Wage Book (prototype v3)
+   Single file: HTML + CSS + JS. Data stays on this device.
+   ========================================================= */
+const LANGS={"en": {"name": "English", "dir": "ltr", "font": "", "loc": "en-LK", "cur": "LKR"}, "si": {"name": "සිංහල", "dir": "ltr", "font": "Noto Sans Sinhala", "loc": "si-LK", "cur": "LKR"}, "ta": {"name": "தமிழ்", "dir": "ltr", "font": "Noto Sans Tamil", "loc": "ta-LK", "cur": "LKR"}, "hi": {"name": "हिन्दी", "dir": "ltr", "font": "Noto Sans Devanagari", "loc": "hi-IN", "cur": "INR"}, "bn": {"name": "বাংলা", "dir": "ltr", "font": "Noto Sans Bengali", "loc": "bn-BD", "cur": "BDT"}, "ne": {"name": "नेपाली", "dir": "ltr", "font": "Noto Sans Devanagari", "loc": "ne-NP", "cur": "NPR"}, "ur": {"name": "اردو", "dir": "rtl", "font": "Noto Nastaliq Urdu", "loc": "ur-PK", "cur": "PKR"}, "dz": {"name": "རྫོང་ཁ", "dir": "ltr", "font": "Noto Serif Tibetan", "loc": "dz-BT", "cur": "BTN"}, "dv": {"name": "ދިވެހި", "dir": "rtl", "font": "Noto Sans Thaana", "loc": "dv-MV", "cur": "MVR"}, "ps": {"name": "پښتو", "dir": "rtl", "font": "Noto Naskh Arabic", "loc": "ps-AF", "cur": "AFN"}, "prs": {"name": "دری", "dir": "rtl", "font": "Noto Naskh Arabic", "loc": "fa-AF", "cur": "AFN"}};
+const CUR={"LKR": {"sym": "Rs.", "cc": "94", "label": "LKR · Sri Lanka"}, "INR": {"sym": "₹", "cc": "91", "label": "INR · India"}, "PKR": {"sym": "Rs", "cc": "92", "label": "PKR · Pakistan"}, "BDT": {"sym": "৳", "cc": "880", "label": "BDT · Bangladesh"}, "NPR": {"sym": "रू", "cc": "977", "label": "NPR · Nepal"}, "BTN": {"sym": "Nu.", "cc": "975", "label": "BTN · Bhutan"}, "MVR": {"sym": "Rf", "cc": "960", "label": "MVR · Maldives"}, "AFN": {"sym": "؋", "cc": "93", "label": "AFN · Afghanistan"}};
+const L={"en": {"owed": "Still owed to you", "earned": "Earned", "paid": "Paid", "today": "Today", "full": "Full day", "half": "Half day", "absent": "No work", "employer": "Employer", "addEmployer": "Add employer", "name": "Name", "phone": "Phone number", "rate": "Daily wage", "save": "Save", "cancel": "Cancel", "calendar": "Calendar", "payments": "Payments", "addPayment": "Add a payment you received", "amount": "Amount", "statement": "Statement", "home": "Home", "sendWA": "Send on WhatsApp", "copy": "Copy summary", "copied": "Copied", "previewConfirm": "See what the employer sees", "confirmTitle": "Are these work days and payments correct?", "confirmBtn": "Yes, this is correct", "wrong": "No, something is wrong", "confirmed": "Confirmed by employer", "notConfirmed": "Not confirmed yet", "demo": "Load sample data", "reset": "Delete all data", "date": "Date", "listen": "Listen", "noEmployer": "Add an employer to start", "resetQ": "Delete all data on this phone?", "yes": "Yes, delete", "saved": "Saved", "fullDays": "Full days", "halfDays": "Half days", "tapHint": "Tap a day to change it", "noPays": "No payments yet", "markDay": "How much did you work?", "disputed": "Employer said something is wrong", "owedSpeak": "You are still owed", "unit": "rupees", "settings": "Settings", "language": "Language", "currency": "Currency", "voice": "Voice", "auto": "Automatic (best match)", "speed": "Speaking speed", "testVoice": "Test voice", "noVoice": "This phone has no voice for this language", "close": "Close", "tagline": "Your work. Your wage book.", "dwb": "DAILY WAGE BOOK", "login": "Log in", "signup": "Sign up", "tryDemo": "Try with sample data", "savedDevice": "Saved on device", "hear": "Hear amount", "daysWorked": "Days worked", "perDay": "day", "glance": "Month at a glance", "received": "Payments received", "whatToday": "What did you work today?", "payHint": "Keep track of what you've received.", "totalRec": "Total received", "history": "Payment history", "monthly": "Monthly statement", "yourMonth": "Your month", "pending": "Pending", "reply": "Employer's reply (demo)", "tryReply": "Try a reply to this statement.", "confirm": "Confirm", "dispute": "Dispute", "demoNote": "Working demo with sample figures.", "account": "Account details", "accountSub": "Your details, work and wage book settings.", "edit": "Edit details", "bookCard": "Your wage book, your details.", "bookCardSub": "Saved on this device. Works offline.", "personal": "Personal details", "personalSub": "Used to identify your wage statements.", "town": "Town / district", "notAdded": "Not added", "work": "Work details", "workSub": "Keep the right contact with your records.", "workType": "Type of work", "empName": "Employer name", "empPhone": "Employer phone", "wages": "Wage settings", "theme": "Dark mode", "dataSec": "Your data", "logout": "Log out", "pin": "4-digit PIN", "wrongLogin": "Phone number or PIN is wrong", "noAccount": "No account on this phone yet. Please sign up.", "none": "None"}, "si": {"owed": "ඔබට තවම ලැබිය යුතු මුදල", "earned": "උපයූ මුදල", "paid": "ලැබුණු මුදල", "today": "අද", "full": "සම්පූර්ණ දිනය", "half": "අර්ධ දිනය", "absent": "වැඩ නැත", "employer": "සේවා යෝජකයා", "addEmployer": "සේවා යෝජකයෙකු එක් කරන්න", "name": "නම", "phone": "දුරකථන අංකය", "rate": "දෛනික වැටුප", "save": "සුරකින්න", "cancel": "අවලංගු කරන්න", "calendar": "දින දර්ශනය", "payments": "ගෙවීම්", "addPayment": "ලැබුණු ගෙවීමක් එක් කරන්න", "amount": "මුදල", "statement": "වාර්තාව", "home": "මුල් පිටුව", "sendWA": "WhatsApp මඟින් යවන්න", "copy": "සාරාංශය පිටපත් කරන්න", "copied": "පිටපත් විය", "previewConfirm": "සේවා යෝජකයාට පෙනෙන දේ බලන්න", "confirmTitle": "මෙම වැඩ දින සහ ගෙවීම් නිවැරදිද?", "confirmBtn": "ඔව්, නිවැරදියි", "wrong": "නැහැ, වැරැද්දක් තිබේ", "confirmed": "සේවා යෝජකයා තහවුරු කළා", "notConfirmed": "තවම තහවුරු කර නැත", "demo": "උදාහරණ දත්ත", "reset": "සියලු දත්ත මකන්න", "date": "දිනය", "listen": "අහන්න", "noEmployer": "පටන් ගැනීමට සේවා යෝජකයෙකු එක් කරන්න", "resetQ": "මෙම දුරකථනයේ සියලු දත්ත මකන්නද?", "yes": "ඔව්, මකන්න", "saved": "සුරැකිණි", "fullDays": "සම්පූර්ණ දින", "halfDays": "අර්ධ දින", "tapHint": "වෙනස් කිරීමට දිනයක් ඔබන්න", "noPays": "තවම ගෙවීම් නැත", "markDay": "ඔබ කොපමණ වැඩ කළාද?", "disputed": "සේවා යෝජකයා වැරැද්දක් ඇති බව කීවා", "owedSpeak": "ඔබට තවම ලැබිය යුතුයි", "unit": "රුපියල්", "settings": "සැකසුම්", "language": "භාෂාව", "currency": "මුදල් වර්ගය", "voice": "හඬ", "auto": "ස්වයංක්‍රීය", "speed": "කතා කරන වේගය", "testVoice": "හඬ පරීක්ෂා කරන්න", "noVoice": "මෙම දුරකථනයේ මෙම භාෂාවට හඬක් නැත", "close": "වසන්න", "tagline": "ඔබේ වැඩ. ඔබේ වැටුප් පොත.", "dwb": "දෛනික වැටුප් පොත", "login": "ඇතුළු වන්න", "signup": "ලියාපදිංචි වන්න", "tryDemo": "උදාහරණ දත්ත සමඟ උත්සාහ කරන්න", "savedDevice": "දුරකථනයේ සුරකින ලදී", "hear": "මුදල අහන්න", "daysWorked": "වැඩ කළ දින", "perDay": "දිනකට", "glance": "මාසයේ සාරාංශය", "received": "ලැබුණු ගෙවීම්", "whatToday": "අද ඔබ කළ වැඩ කුමක්ද?", "payHint": "ඔබට ලැබුණු මුදල් සටහන් කරන්න.", "totalRec": "මුළු ලැබීම්", "history": "ගෙවීම් ඉතිහාසය", "monthly": "මාසික වාර්තාව", "yourMonth": "ඔබේ මාසය", "pending": "බලාපොරොත්තුවෙන්", "reply": "සේවා යෝජකයාගේ පිළිතුර (උදාහරණය)", "tryReply": "මෙම වාර්තාවට පිළිතුරක් උත්සාහ කරන්න.", "confirm": "තහවුරු කරන්න", "dispute": "විරෝධය", "demoNote": "උදාහරණ සංඛ්‍යා සහිත ක්‍රියාකාරී ආදර්ශනය.", "account": "ගිණුම් විස්තර", "accountSub": "ඔබේ විස්තර, වැඩ සහ වැටුප් පොතේ සැකසුම්.", "edit": "විස්තර සංස්කරණය", "bookCard": "ඔබේ වැටුප් පොත, ඔබේ විස්තර.", "bookCardSub": "මෙම දුරකථනයේ සුරකින ලදී. අන්තර්ජාලය නැතිවත් ක්‍රියා කරයි.", "personal": "පුද්ගලික විස්තර", "personalSub": "ඔබේ වැටුප් වාර්තා හඳුනා ගැනීමට.", "town": "නගරය / දිස්ත්‍රික්කය", "notAdded": "එක් කර නැත", "work": "වැඩ විස්තර", "workSub": "ඔබේ වාර්තා සමඟ නිවැරදි සම්බන්ධතාව තබා ගන්න.", "workType": "වැඩ වර්ගය", "empName": "සේවා යෝජකයාගේ නම", "empPhone": "සේවා යෝජකයාගේ දුරකථනය", "wages": "වැටුප් සැකසුම්", "theme": "අඳුරු තේමාව", "dataSec": "ඔබේ දත්ත", "logout": "ඉවත් වන්න", "pin": "ඉලක්කම් 4 PIN අංකය", "wrongLogin": "දුරකථන අංකය හෝ PIN අංකය වැරදියි", "noAccount": "මෙම දුරකථනයේ තවම ගිණුමක් නැත. කරුණාකර ලියාපදිංචි වන්න.", "none": "නැත"}, "ta": {"owed": "உங்களுக்கு வர வேண்டிய நிலுவை", "earned": "சம்பாதித்தது", "paid": "பெற்றது", "today": "இன்று", "full": "முழு நாள்", "half": "அரை நாள்", "absent": "வேலை இல்லை", "employer": "முதலாளி", "addEmployer": "முதலாளியைச் சேர்", "name": "பெயர்", "phone": "தொலைபேசி எண்", "rate": "தினக் கூலி", "save": "சேமி", "cancel": "ரத்து", "calendar": "நாட்காட்டி", "payments": "கொடுப்பனவுகள்", "addPayment": "பெற்ற பணத்தைச் சேர்", "amount": "தொகை", "statement": "அறிக்கை", "home": "முகப்பு", "sendWA": "WhatsApp-இல் அனுப்பு", "copy": "சுருக்கத்தை நகலெடு", "copied": "நகலெடுக்கப்பட்டது", "previewConfirm": "முதலாளி பார்ப்பதைக் காண்க", "confirmTitle": "இந்த வேலை நாட்களும் கொடுப்பனவுகளும் சரியானவையா?", "confirmBtn": "ஆம், சரி", "wrong": "இல்லை, தவறு உள்ளது", "confirmed": "முதலாளி உறுதிப்படுத்தினார்", "notConfirmed": "இன்னும் உறுதிப்படுத்தவில்லை", "demo": "மாதிரி தரவு", "reset": "எல்லா தரவையும் அழி", "date": "தேதி", "listen": "கேள்", "noEmployer": "தொடங்க ஒரு முதலாளியைச் சேர்க்கவும்", "resetQ": "இந்த தொலைபேசியில் உள்ள எல்லா தரவையும் அழிக்கவா?", "yes": "ஆம், அழி", "saved": "சேமிக்கப்பட்டது", "fullDays": "முழு நாட்கள்", "halfDays": "அரை நாட்கள்", "tapHint": "மாற்ற ஒரு நாளைத் தட்டவும்", "noPays": "இன்னும் கொடுப்பனவுகள் இல்லை", "markDay": "எவ்வளவு வேலை செய்தீர்கள்?", "disputed": "தவறு உள்ளது என்று முதலாளி கூறினார்", "owedSpeak": "உங்களுக்கு இன்னும் வர வேண்டியது", "unit": "ரூபாய்", "settings": "அமைப்புகள்", "language": "மொழி", "currency": "நாணயம்", "voice": "குரல்", "auto": "தானியங்கி", "speed": "பேசும் வேகம்", "testVoice": "குரலைச் சோதி", "noVoice": "இந்த தொலைபேசியில் இந்த மொழிக்கான குரல் இல்லை", "close": "மூடு", "tagline": "உங்கள் வேலை. உங்கள் கூலிப் புத்தகம்.", "dwb": "தினக் கூலிப் புத்தகம்", "login": "உள்நுழை", "signup": "பதிவு செய்", "tryDemo": "மாதிரி தரவுடன் முயற்சிக்கவும்", "savedDevice": "சாதனத்தில் சேமிக்கப்பட்டது", "hear": "தொகையைக் கேள்", "daysWorked": "வேலை செய்த நாட்கள்", "perDay": "நாள்", "glance": "மாதச் சுருக்கம்", "received": "பெற்ற கொடுப்பனவுகள்", "whatToday": "இன்று என்ன வேலை செய்தீர்கள்?", "payHint": "நீங்கள் பெற்றதைக் கண்காணிக்கவும்.", "totalRec": "மொத்தம் பெற்றது", "history": "கொடுப்பனவு வரலாறு", "monthly": "மாத அறிக்கை", "yourMonth": "உங்கள் மாதம்", "pending": "நிலுவையில்", "reply": "முதலாளியின் பதில் (மாதிரி)", "tryReply": "இந்த அறிக்கைக்கு ஒரு பதிலை முயற்சிக்கவும்.", "confirm": "உறுதிப்படுத்து", "dispute": "மறுப்பு", "demoNote": "மாதிரி எண்களுடன் செயல்படும் காட்சி.", "account": "கணக்கு விவரங்கள்", "accountSub": "உங்கள் விவரங்கள், வேலை மற்றும் கூலிப் புத்தக அமைப்புகள்.", "edit": "விவரங்களைத் திருத்து", "bookCard": "உங்கள் கூலிப் புத்தகம், உங்கள் விவரங்கள்.", "bookCardSub": "இந்த சாதனத்தில் சேமிக்கப்பட்டது. இணையம் இல்லாமலும் செயல்படும்.", "personal": "தனிப்பட்ட விவரங்கள்", "personalSub": "உங்கள் கூலி அறிக்கைகளை அடையாளம் காண.", "town": "நகரம் / மாவட்டம்", "notAdded": "சேர்க்கப்படவில்லை", "work": "வேலை விவரங்கள்", "workSub": "உங்கள் பதிவுகளுக்கான சரியான தொடர்பை வைத்திருங்கள்.", "workType": "வேலை வகை", "empName": "முதலாளியின் பெயர்", "empPhone": "முதலாளியின் தொலைபேசி", "wages": "கூலி அமைப்புகள்", "theme": "இருண்ட பயன்முறை", "dataSec": "உங்கள் தரவு", "logout": "வெளியேறு", "pin": "4 இலக்க PIN", "wrongLogin": "தொலைபேசி எண் அல்லது PIN தவறு", "noAccount": "இந்த தொலைபேசியில் இன்னும் கணக்கு இல்லை. பதிவு செய்யவும்.", "none": "இல்லை"}, "hi": {"owed": "आपको अभी मिलना बाकी है", "earned": "कमाई", "paid": "मिला", "today": "आज", "full": "पूरा दिन", "half": "आधा दिन", "absent": "काम नहीं", "employer": "मालिक", "addEmployer": "मालिक जोड़ें", "name": "नाम", "phone": "फ़ोन नंबर", "rate": "दैनिक मज़दूरी", "save": "सहेजें", "cancel": "रद्द करें", "calendar": "कैलेंडर", "payments": "भुगतान", "addPayment": "मिला हुआ भुगतान जोड़ें", "amount": "राशि", "statement": "हिसाब", "home": "होम", "sendWA": "WhatsApp पर भेजें", "copy": "सारांश कॉपी करें", "copied": "कॉपी हो गया", "previewConfirm": "मालिक को क्या दिखेगा", "confirmTitle": "क्या ये काम के दिन और भुगतान सही हैं?", "confirmBtn": "हाँ, सही है", "wrong": "नहीं, कुछ गलत है", "confirmed": "मालिक ने पुष्टि की", "notConfirmed": "अभी पुष्टि नहीं हुई", "demo": "नमूना डेटा", "reset": "सारा डेटा मिटाएँ", "date": "तारीख", "listen": "सुनें", "noEmployer": "शुरू करने के लिए मालिक जोड़ें", "resetQ": "इस फ़ोन का सारा डेटा मिटाएँ?", "yes": "हाँ, मिटाएँ", "saved": "सहेजा गया", "fullDays": "पूरे दिन", "halfDays": "आधे दिन", "tapHint": "बदलने के लिए दिन पर टैप करें", "noPays": "अभी कोई भुगतान नहीं", "markDay": "आपने कितना काम किया?", "disputed": "मालिक ने कहा कुछ गलत है", "owedSpeak": "आपको अभी मिलना बाकी है", "unit": "रुपये", "settings": "सेटिंग्स", "language": "भाषा", "currency": "मुद्रा", "voice": "आवाज़", "auto": "अपने आप", "speed": "बोलने की गति", "testVoice": "आवाज़ जाँचें", "noVoice": "इस फ़ोन में इस भाषा की आवाज़ नहीं है", "close": "बंद करें", "tagline": "आपका काम। आपकी मज़दूरी की किताब।", "dwb": "दैनिक मज़दूरी किताब", "login": "लॉग इन", "signup": "साइन अप", "tryDemo": "नमूना डेटा के साथ आज़माएँ", "savedDevice": "फ़ोन में सहेजा गया", "hear": "राशि सुनें", "daysWorked": "काम के दिन", "perDay": "दिन", "glance": "महीने की झलक", "received": "मिले भुगतान", "whatToday": "आज आपने क्या काम किया?", "payHint": "जो मिला उसका हिसाब रखें।", "totalRec": "कुल मिला", "history": "भुगतान इतिहास", "monthly": "मासिक हिसाब", "yourMonth": "आपका महीना", "pending": "बाकी", "reply": "मालिक का जवाब (डेमो)", "tryReply": "इस हिसाब पर जवाब आज़माएँ।", "confirm": "पुष्टि करें", "dispute": "आपत्ति", "demoNote": "नमूना आँकड़ों के साथ चालू डेमो।", "account": "खाते का विवरण", "accountSub": "आपका विवरण, काम और किताब की सेटिंग्स।", "edit": "विवरण बदलें", "bookCard": "आपकी किताब, आपका विवरण।", "bookCardSub": "इस फ़ोन में सहेजा गया। बिना इंटरनेट चलता है।", "personal": "व्यक्तिगत विवरण", "personalSub": "आपके हिसाब की पहचान के लिए।", "town": "शहर / ज़िला", "notAdded": "नहीं जोड़ा", "work": "काम का विवरण", "workSub": "अपने रिकॉर्ड के लिए सही संपर्क रखें।", "workType": "काम का प्रकार", "empName": "मालिक का नाम", "empPhone": "मालिक का फ़ोन", "wages": "मज़दूरी सेटिंग्स", "theme": "डार्क मोड", "dataSec": "आपका डेटा", "logout": "लॉग आउट", "pin": "4 अंकों का PIN", "wrongLogin": "फ़ोन नंबर या PIN गलत है", "noAccount": "इस फ़ोन पर अभी कोई खाता नहीं है। कृपया साइन अप करें।", "none": "कुछ नहीं"}, "bn": {"owed": "আপনার এখনও পাওনা", "earned": "আয়", "paid": "পেয়েছেন", "today": "আজ", "full": "পুরো দিন", "half": "অর্ধেক দিন", "absent": "কাজ নেই", "employer": "মালিক", "addEmployer": "মালিক যোগ করুন", "name": "নাম", "phone": "ফোন নম্বর", "rate": "দৈনিক মজুরি", "save": "সংরক্ষণ করুন", "cancel": "বাতিল", "calendar": "ক্যালেন্ডার", "payments": "পেমেন্ট", "addPayment": "পাওয়া টাকা যোগ করুন", "amount": "পরিমাণ", "statement": "হিসাব", "home": "হোম", "sendWA": "WhatsApp-এ পাঠান", "copy": "সারাংশ কপি করুন", "copied": "কপি হয়েছে", "previewConfirm": "মালিক কী দেখবেন", "confirmTitle": "এই কাজের দিন ও পেমেন্ট কি সঠিক?", "confirmBtn": "হ্যাঁ, সঠিক", "wrong": "না, কিছু ভুল আছে", "confirmed": "মালিক নিশ্চিত করেছেন", "notConfirmed": "এখনও নিশ্চিত হয়নি", "demo": "নমুনা তথ্য", "reset": "সব তথ্য মুছুন", "date": "তারিখ", "listen": "শুনুন", "noEmployer": "শুরু করতে একজন মালিক যোগ করুন", "resetQ": "এই ফোনের সব তথ্য মুছবেন?", "yes": "হ্যাঁ, মুছুন", "saved": "সংরক্ষিত", "fullDays": "পুরো দিন", "halfDays": "অর্ধেক দিন", "tapHint": "বদলাতে একটি দিনে ট্যাপ করুন", "noPays": "এখনও কোনো পেমেন্ট নেই", "markDay": "কতটা কাজ করেছেন?", "disputed": "মালিক বলেছেন কিছু ভুল আছে", "owedSpeak": "আপনার এখনও পাওনা", "unit": "টাকা", "settings": "সেটিংস", "language": "ভাষা", "currency": "মুদ্রা", "voice": "কণ্ঠ", "auto": "স্বয়ংক্রিয়", "speed": "কথা বলার গতি", "testVoice": "কণ্ঠ পরীক্ষা করুন", "noVoice": "এই ফোনে এই ভাষার কণ্ঠ নেই", "close": "বন্ধ করুন", "tagline": "আপনার কাজ। আপনার মজুরির খাতা।", "dwb": "দৈনিক মজুরির খাতা", "login": "লগ ইন", "signup": "সাইন আপ", "tryDemo": "নমুনা তথ্য দিয়ে দেখুন", "savedDevice": "ফোনে সংরক্ষিত", "hear": "পরিমাণ শুনুন", "daysWorked": "কাজের দিন", "perDay": "দিন", "glance": "মাসের সারসংক্ষেপ", "received": "পাওয়া পেমেন্ট", "whatToday": "আজ কী কাজ করেছেন?", "payHint": "যা পেয়েছেন তার হিসাব রাখুন।", "totalRec": "মোট পেয়েছেন", "history": "পেমেন্টের ইতিহাস", "monthly": "মাসিক হিসাব", "yourMonth": "আপনার মাস", "pending": "অপেক্ষমাণ", "reply": "মালিকের উত্তর (ডেমো)", "tryReply": "এই হিসাবের একটি উত্তর চেষ্টা করুন।", "confirm": "নিশ্চিত করুন", "dispute": "আপত্তি", "demoNote": "নমুনা সংখ্যাসহ কার্যকর ডেমো।", "account": "অ্যাকাউন্টের বিবরণ", "accountSub": "আপনার বিবরণ, কাজ ও খাতার সেটিংস।", "edit": "বিবরণ বদলান", "bookCard": "আপনার খাতা, আপনার বিবরণ।", "bookCardSub": "এই ফোনে সংরক্ষিত। ইন্টারনেট ছাড়াও চলে।", "personal": "ব্যক্তিগত বিবরণ", "personalSub": "আপনার মজুরির হিসাব চেনার জন্য।", "town": "শহর / জেলা", "notAdded": "যোগ করা হয়নি", "work": "কাজের বিবরণ", "workSub": "আপনার রেকর্ডের সঠিক যোগাযোগ রাখুন।", "workType": "কাজের ধরন", "empName": "মালিকের নাম", "empPhone": "মালিকের ফোন", "wages": "মজুরির সেটিংস", "theme": "ডার্ক মোড", "dataSec": "আপনার তথ্য", "logout": "লগ আউট", "pin": "৪ অঙ্কের PIN", "wrongLogin": "ফোন নম্বর বা PIN ভুল", "noAccount": "এই ফোনে এখনও কোনো অ্যাকাউন্ট নেই। সাইন আপ করুন।", "none": "কিছু না"}, "ne": {"owed": "तपाईंले अझै पाउन बाँकी", "earned": "कमाइ", "paid": "पाएको", "today": "आज", "full": "पूरा दिन", "half": "आधा दिन", "absent": "काम छैन", "employer": "मालिक", "addEmployer": "मालिक थप्नुहोस्", "name": "नाम", "phone": "फोन नम्बर", "rate": "दैनिक ज्याला", "save": "सुरक्षित गर्नुहोस्", "cancel": "रद्द गर्नुहोस्", "calendar": "पात्रो", "payments": "भुक्तानी", "addPayment": "पाएको भुक्तानी थप्नुहोस्", "amount": "रकम", "statement": "हिसाब", "home": "गृह", "sendWA": "WhatsApp मा पठाउनुहोस्", "copy": "सारांश कपी गर्नुहोस्", "copied": "कपी भयो", "previewConfirm": "मालिकले के देख्नुहुन्छ", "confirmTitle": "के यी कामका दिन र भुक्तानी सही छन्?", "confirmBtn": "हो, सही छ", "wrong": "होइन, केही गलत छ", "confirmed": "मालिकले पुष्टि गर्नुभयो", "notConfirmed": "अझै पुष्टि भएको छैन", "demo": "नमुना डाटा", "reset": "सबै डाटा मेटाउनुहोस्", "date": "मिति", "listen": "सुन्नुहोस्", "noEmployer": "सुरु गर्न मालिक थप्नुहोस्", "resetQ": "यो फोनको सबै डाटा मेटाउने?", "yes": "हो, मेटाउनुहोस्", "saved": "सुरक्षित भयो", "fullDays": "पूरा दिन", "halfDays": "आधा दिन", "tapHint": "परिवर्तन गर्न दिनमा थिच्नुहोस्", "noPays": "अझै कुनै भुक्तानी छैन", "markDay": "कति काम गर्नुभयो?", "disputed": "मालिकले केही गलत छ भन्नुभयो", "owedSpeak": "तपाईंले अझै पाउन बाँकी", "unit": "रुपैयाँ", "settings": "सेटिङ", "language": "भाषा", "currency": "मुद्रा", "voice": "आवाज", "auto": "आफैं", "speed": "बोल्ने गति", "testVoice": "आवाज जाँच्नुहोस्", "noVoice": "यो फोनमा यो भाषाको आवाज छैन", "close": "बन्द गर्नुहोस्", "tagline": "तपाईंको काम। तपाईंको ज्याला किताब।", "dwb": "दैनिक ज्याला किताब", "login": "लग इन", "signup": "साइन अप", "tryDemo": "नमुना डाटासँग प्रयोग गर्नुहोस्", "savedDevice": "फोनमा सुरक्षित", "hear": "रकम सुन्नुहोस्", "daysWorked": "काम गरेका दिन", "perDay": "दिन", "glance": "महिनाको झलक", "received": "पाएको भुक्तानी", "whatToday": "आज के काम गर्नुभयो?", "payHint": "पाएको रकमको हिसाब राख्नुहोस्।", "totalRec": "जम्मा पाएको", "history": "भुक्तानी इतिहास", "monthly": "मासिक हिसाब", "yourMonth": "तपाईंको महिना", "pending": "बाँकी", "reply": "मालिकको जवाफ (डेमो)", "tryReply": "यो हिसाबमा जवाफ प्रयोग गर्नुहोस्।", "confirm": "पुष्टि गर्नुहोस्", "dispute": "आपत्ति", "demoNote": "नमुना अंकसहितको चालु डेमो।", "account": "खाता विवरण", "accountSub": "तपाईंको विवरण, काम र किताबको सेटिङ।", "edit": "विवरण सम्पादन", "bookCard": "तपाईंको किताब, तपाईंको विवरण।", "bookCardSub": "यो फोनमा सुरक्षित। इन्टरनेटबिना पनि चल्छ।", "personal": "व्यक्तिगत विवरण", "personalSub": "तपाईंको ज्याला हिसाब चिन्न।", "town": "सहर / जिल्ला", "notAdded": "थपिएको छैन", "work": "कामको विवरण", "workSub": "आफ्नो रेकर्डका लागि सही सम्पर्क राख्नुहोस्।", "workType": "कामको प्रकार", "empName": "मालिकको नाम", "empPhone": "मालिकको फोन", "wages": "ज्याला सेटिङ", "theme": "डार्क मोड", "dataSec": "तपाईंको डाटा", "logout": "लग आउट", "pin": "४ अंकको PIN", "wrongLogin": "फोन नम्बर वा PIN गलत छ", "noAccount": "यो फोनमा अझै खाता छैन। साइन अप गर्नुहोस्।", "none": "केही छैन"}, "ur": {"owed": "آپ کو ابھی ملنا باقی ہے", "earned": "کمائی", "paid": "ملا", "today": "آج", "full": "پورا دن", "half": "آدھا دن", "absent": "کام نہیں", "employer": "مالک", "addEmployer": "مالک شامل کریں", "name": "نام", "phone": "فون نمبر", "rate": "روزانہ اجرت", "save": "محفوظ کریں", "cancel": "منسوخ", "calendar": "کیلنڈر", "payments": "ادائیگیاں", "addPayment": "ملی ہوئی رقم شامل کریں", "amount": "رقم", "statement": "حساب", "home": "ہوم", "sendWA": "WhatsApp پر بھیجیں", "copy": "خلاصہ کاپی کریں", "copied": "کاپی ہو گیا", "previewConfirm": "مالک کو کیا نظر آئے گا", "confirmTitle": "کیا یہ کام کے دن اور ادائیگیاں درست ہیں؟", "confirmBtn": "جی ہاں، درست ہے", "wrong": "نہیں، کچھ غلط ہے", "confirmed": "مالک نے تصدیق کر دی", "notConfirmed": "ابھی تصدیق نہیں ہوئی", "demo": "نمونہ ڈیٹا", "reset": "تمام ڈیٹا مٹائیں", "date": "تاریخ", "listen": "سنیں", "noEmployer": "شروع کرنے کے لیے مالک شامل کریں", "resetQ": "اس فون کا تمام ڈیٹا مٹا دیں؟", "yes": "جی ہاں، مٹائیں", "saved": "محفوظ ہو گیا", "fullDays": "پورے دن", "halfDays": "آدھے دن", "tapHint": "تبدیل کرنے کے لیے دن پر ٹیپ کریں", "noPays": "ابھی کوئی ادائیگی نہیں", "markDay": "آپ نے کتنا کام کیا؟", "disputed": "مالک نے کہا کچھ غلط ہے", "owedSpeak": "آپ کو ابھی ملنا باقی ہے", "unit": "روپے", "settings": "ترتیبات", "language": "زبان", "currency": "کرنسی", "voice": "آواز", "auto": "خودکار", "speed": "بولنے کی رفتار", "testVoice": "آواز جانچیں", "noVoice": "اس فون میں اس زبان کی آواز نہیں ہے", "close": "بند کریں", "tagline": "آپ کا کام۔ آپ کی اجرت کی کتاب۔", "dwb": "روزانہ اجرت کی کتاب", "login": "لاگ اِن", "signup": "سائن اپ", "tryDemo": "نمونہ ڈیٹا کے ساتھ آزمائیں", "savedDevice": "فون میں محفوظ", "hear": "رقم سنیں", "daysWorked": "کام کے دن", "perDay": "دن", "glance": "مہینے کا خلاصہ", "received": "ملی ادائیگیاں", "whatToday": "آج آپ نے کیا کام کیا؟", "payHint": "جو ملا اس کا حساب رکھیں۔", "totalRec": "کل وصول", "history": "ادائیگیوں کی تاریخ", "monthly": "ماہانہ حساب", "yourMonth": "آپ کا مہینہ", "pending": "زیرِ التوا", "reply": "مالک کا جواب (ڈیمو)", "tryReply": "اس حساب کا جواب آزمائیں۔", "confirm": "تصدیق کریں", "dispute": "اعتراض", "demoNote": "نمونہ اعداد کے ساتھ چلتا ڈیمو۔", "account": "اکاؤنٹ کی تفصیلات", "accountSub": "آپ کی تفصیلات، کام اور کتاب کی ترتیبات۔", "edit": "تفصیلات بدلیں", "bookCard": "آپ کی کتاب، آپ کی تفصیلات۔", "bookCardSub": "اس فون میں محفوظ۔ انٹرنیٹ کے بغیر چلتا ہے۔", "personal": "ذاتی تفصیلات", "personalSub": "آپ کے حساب کی شناخت کے لیے۔", "town": "شہر / ضلع", "notAdded": "شامل نہیں", "work": "کام کی تفصیلات", "workSub": "اپنے ریکارڈ کے لیے درست رابطہ رکھیں۔", "workType": "کام کی قسم", "empName": "مالک کا نام", "empPhone": "مالک کا فون", "wages": "اجرت کی ترتیبات", "theme": "ڈارک موڈ", "dataSec": "آپ کا ڈیٹا", "logout": "لاگ آؤٹ", "pin": "4 ہندسوں کا PIN", "wrongLogin": "فون نمبر یا PIN غلط ہے", "noAccount": "اس فون پر ابھی کوئی اکاؤنٹ نہیں۔ براہِ کرم سائن اپ کریں۔", "none": "کچھ نہیں"}, "dz": {"owed": "ཁྱོད་ལུ་ད་ལྟོ་ཡང་འབྱོར་ནི་ཡོད་མི་", "earned": "ཐོབ་མི་", "paid": "འབྱོར་ཡོད་མི་", "today": "ད་རིས་", "full": "ཉིན་ཧྲིལ་བུ་", "half": "ཉིན་ཕྱེད་", "absent": "ལཱ་མེད་", "employer": "ལཱ་བཀོལ་མི་", "addEmployer": "ལཱ་བཀོལ་མི་ཁ་སྐོང་", "name": "མིང་", "phone": "བརྒྱུད་འཕྲིན་ཨང་", "rate": "ཉིན་གླ་", "save": "སྲུང་", "cancel": "ཆ་མེད་", "calendar": "ལོ་ཐོ་", "payments": "དངུལ་སྤྲོད་", "addPayment": "འབྱོར་མི་དངུལ་ཁ་སྐོང་", "amount": "དངུལ་གྲངས་", "statement": "རྩིས་ཁྲ་", "home": "མ་ཤོག་", "sendWA": "WhatsApp ནང་གཏང་", "copy": "བཅུད་བསྡུས་འདྲ་བཤུས་", "copied": "འདྲ་བཤུས་འབད་ཡི་", "previewConfirm": "ལཱ་བཀོལ་མི་གིས་མཐོང་མི་", "confirmTitle": "ལཱ་གི་ཉིན་གྲངས་དང་དངུལ་སྤྲོད་འདི་ཚུ་བདེན་པ་ཨིན་ན་?", "confirmBtn": "ཨིན་ བདེན་པ་ཨིན་", "wrong": "མེན་ ནོར་བ་ཅིག་འདུག་", "confirmed": "ལཱ་བཀོལ་མི་གིས་ངེས་བདེན་འབད་ཡི་", "notConfirmed": "ད་ལྟོ་ངེས་བདེན་མ་འབད་", "demo": "དཔེ་ཚད་གནས་སྡུད་", "reset": "གནས་སྡུད་ཆ་མཉམ་བཏོན་གཏང་", "date": "ཚེས་གྲངས་", "listen": "ཉན་", "noEmployer": "འགོ་བཙུགས་ནི་ལུ་ལཱ་བཀོལ་མི་ཁ་སྐོང་", "resetQ": "བརྒྱུད་འཕྲིན་འདི་གི་གནས་སྡུད་ཆ་མཉམ་བཏོན་གཏང་ནི་ཨིན་ན་?", "yes": "ཨིན་ བཏོན་གཏང་", "saved": "སྲུང་ཡི་", "fullDays": "ཉིན་ཧྲིལ་བུ་", "halfDays": "ཉིན་ཕྱེད་", "tapHint": "བསྒྱུར་ནིའི་དོན་ལུ་ཉིན་ཅིག་ནན་", "noPays": "ད་ལྟོ་དངུལ་སྤྲོད་མེད་", "markDay": "ལཱ་ག་དེམ་ཅིག་འབད་ཡི་?", "disputed": "ལཱ་བཀོལ་མི་གིས་ནོར་བ་འདུག་ཟེར་", "owedSpeak": "ཁྱོད་ལུ་ད་ལྟོ་ཡང་འབྱོར་ནི་ཡོད་མི་", "unit": "དངུལ་ཀྲམ་", "settings": "སྒྲིག་སྟངས་", "language": "སྐད་ཡིག་", "currency": "དངུལ་", "voice": "སྐད་", "auto": "རང་བཞིན་", "speed": "སྐད་ཀྱི་མགྱོགས་ཚད་", "testVoice": "སྐད་བརྟག་", "noVoice": "བརྒྱུད་འཕྲིན་འདི་ནང་སྐད་ཡིག་འདི་གི་སྐད་མེད་", "close": "ཁ་བསྡམ་", "tagline": "ཁྱོད་ཀྱི་ལཱ། ཁྱོད་ཀྱི་གླ་ཆའི་དེབ།", "dwb": "ཉིན་གླའི་དེབ་", "login": "ནང་འཛུལ་", "signup": "ཐོ་བཀོད་", "tryDemo": "དཔེ་ཚད་གནས་སྡུད་དང་གཅིག་ཁར་བརྟག་", "savedDevice": "བརྒྱུད་འཕྲིན་ནང་སྲུང་ཡོདཔ་", "hear": "དངུལ་གྲངས་ཉན་", "daysWorked": "ལཱ་འབད་མི་ཉིན་གྲངས་", "perDay": "ཉིན་", "glance": "ཟླ་བའི་བཅུད་བསྡུས་", "received": "འབྱོར་མི་དངུལ་སྤྲོད་", "whatToday": "ད་རིས་ལཱ་ག་ཅི་འབད་ཡི་?", "payHint": "འབྱོར་མི་དངུལ་གྱི་རྩིས་བཞག་", "totalRec": "བསྡོམས་འབྱོར་", "history": "དངུལ་སྤྲོད་ཀྱི་ལོ་རྒྱུས་", "monthly": "ཟླ་རིམ་རྩིས་ཁྲ་", "yourMonth": "ཁྱོད་ཀྱི་ཟླ་བ་", "pending": "སྒུག་དོ་", "reply": "ལཱ་བཀོལ་མིའི་ལན་ (དཔེ་སྟོན་)", "tryReply": "རྩིས་ཁྲ་འདི་ལུ་ལན་ཅིག་བརྟག་", "confirm": "ངེས་བདེན་", "dispute": "མ་འཐད་པ་", "demoNote": "དཔེ་ཚད་ཨང་གྲངས་དང་གཅིག་ཁར་དཔེ་སྟོན་", "account": "རྩིས་ཐོའི་ཁ་གསལ་", "accountSub": "ཁྱོད་ཀྱི་ཁ་གསལ་ ལཱ་དང་དེབ་ཀྱི་སྒྲིག་སྟངས་", "edit": "ཁ་གསལ་ཞུན་དག་", "bookCard": "ཁྱོད་ཀྱི་དེབ་ ཁྱོད་ཀྱི་ཁ་གསལ་", "bookCardSub": "བརྒྱུད་འཕྲིན་འདི་ནང་སྲུང་ཡོདཔ་ ཡོངས་འབྲེལ་མེད་རུང་ལཱ་འབདཝ་ཨིན་", "personal": "རང་དོན་ཁ་གསལ་", "personalSub": "ཁྱོད་ཀྱི་གླ་ཆའི་རྩིས་ཁྲ་ངོས་འཛིན་ནིའི་དོན་ལུ་", "town": "ཁྲོམ་ / རྫོང་ཁག་", "notAdded": "ཁ་སྐོང་མ་འབད་", "work": "ལཱ་གི་ཁ་གསལ་", "workSub": "ཁྱོད་ཀྱི་ཐོ་ཡིག་གི་འབྲེལ་བ་ཏག་ཏག་བཞག་", "workType": "ལཱ་གི་དབྱེ་བ་", "empName": "ལཱ་བཀོལ་མིའི་མིང་", "empPhone": "ལཱ་བཀོལ་མིའི་བརྒྱུད་འཕྲིན་", "wages": "གླ་ཆའི་སྒྲིག་སྟངས་", "theme": "ནག་ཚུལ་", "dataSec": "ཁྱོད་ཀྱི་གནས་སྡུད་", "logout": "ཕྱི་ཐོན་", "pin": "ཨང་ ༤ གི་ PIN", "wrongLogin": "བརྒྱུད་འཕྲིན་ཨང་ ཡང་ན་ PIN ནོར་འདུག་", "noAccount": "བརྒྱུད་འཕྲིན་འདི་ནང་རྩིས་ཐོ་མིན་འདུག་ ཐོ་བཀོད་འབད་", "none": "མེད་"}, "dv": {"owed": "ތިބާއަށް ލިބެން ޖެހޭ ފައިސާ", "earned": "ހޯދި ފައިސާ", "paid": "ލިބިފައިވާ", "today": "މިއަދު", "full": "ފުރިހަމަ ދުވަސް", "half": "ބައި ދުވަސް", "absent": "މަސައްކަތެއް ނެތް", "employer": "ވަޒީފާ ދޭ މީހާ", "addEmployer": "ވަޒީފާ ދޭ މީހާ އިތުރުކުރޭ", "name": "ނަން", "phone": "ފޯނު ނަންބަރު", "rate": "ދުވާލީ މުސާރަ", "save": "ސޭވް ކުރޭ", "cancel": "ކެންސަލް", "calendar": "ކަލަންޑަރު", "payments": "ފައިސާ ދެއްކުން", "addPayment": "ލިބުނު ފައިސާ އިތުރުކުރޭ", "amount": "އަދަދު", "statement": "ހިސާބު", "home": "ހޯމް", "sendWA": "WhatsApp ގައި ފޮނުވާ", "copy": "ޚުލާޞާ ކޮޕީ ކުރޭ", "copied": "ކޮޕީ ވެއްޖެ", "previewConfirm": "ވަޒީފާ ދޭ މީހާއަށް ފެންނަ ގޮތް", "confirmTitle": "މި މަސައްކަތު ދުވަސްތަކާއި ފައިސާ ރަނގަޅުތަ؟", "confirmBtn": "އާން، ރަނގަޅު", "wrong": "ނޫން، ގޯހެއް އެބައޮތް", "confirmed": "ވަޒީފާ ދޭ މީހާ ކަށަވަރުކޮށްފި", "notConfirmed": "އަދި ކަށަވަރެއް ނުކުރޭ", "demo": "ނަމޫނާ ޑޭޓާ", "reset": "ހުރިހާ ޑޭޓާ ފޮހެލާ", "date": "ތާރީޚު", "listen": "އަޑުއަހާ", "noEmployer": "ފެށުމަށް ވަޒީފާ ދޭ މީހަކު އިތުރުކުރޭ", "resetQ": "މި ފޯނުގެ ހުރިހާ ޑޭޓާ ފޮހެލަންތަ؟", "yes": "އާން، ފޮހެލާ", "saved": "ސޭވް ވެއްޖެ", "fullDays": "ފުރިހަމަ ދުވަސްތައް", "halfDays": "ބައި ދުވަސްތައް", "tapHint": "ބަދަލުކުރަން ދުވަހަކަށް ފިތާލާ", "noPays": "އަދި ފައިސާއެއް ނުލިބޭ", "markDay": "ކިހާވަރެއްގެ މަސައްކަތެއް ކުރީ؟", "disputed": "ވަޒީފާ ދޭ މީހާ ބުނީ ގޯހެއް އެބައޮތް", "owedSpeak": "ތިބާއަށް ލިބެން ޖެހޭ ފައިސާ", "unit": "ރުފިޔާ", "settings": "ސެޓިންގްސް", "language": "ބަސް", "currency": "ފައިސާ", "voice": "އަޑު", "auto": "އޮޓޮމެޓިކް", "speed": "ވާހަކަ ދައްކާ ބާރު", "testVoice": "އަޑު ޓެސްޓްކުރޭ", "noVoice": "މި ފޯނުގައި މި ބަހުގެ އަޑެއް ނެތް", "close": "ބަންދުކުރޭ", "tagline": "ތިބާގެ މަސައްކަތް. ތިބާގެ މުސާރަ ފޮތް.", "dwb": "ދުވާލީ މުސާރަ ފޮތް", "login": "ލޮގް އިން", "signup": "ސައިން އަޕް", "tryDemo": "ނަމޫނާ ޑޭޓާއާއެކު ޓެސްޓްކުރޭ", "savedDevice": "ފޯނުގައި ސޭވްކުރެވިފައި", "hear": "އަދަދު އަޑުއަހާ", "daysWorked": "މަސައްކަތްކުރި ދުވަސް", "perDay": "ދުވަސް", "glance": "މަހުގެ ޚުލާޞާ", "received": "ލިބުނު ފައިސާ", "whatToday": "މިއަދު ކުރީ ކޮން މަސައްކަތެއް؟", "payHint": "ލިބުނު ފައިސާގެ ހިސާބު ބަހައްޓާ.", "totalRec": "ޖުމްލަ ލިބުނު", "history": "ފައިސާ ދެއްކުމުގެ ތާރީޚު", "monthly": "މަހުގެ ހިސާބު", "yourMonth": "ތިބާގެ މަސް", "pending": "މަޑުކުރަނީ", "reply": "ވަޒީފާ ދޭ މީހާގެ ޖަވާބު (ޑެމޯ)", "tryReply": "މި ހިސާބަށް ޖަވާބެއް ޓެސްޓްކުރޭ.", "confirm": "ކަށަވަރުކުރޭ", "dispute": "އިޢުތިރާޟް", "demoNote": "ނަމޫނާ އަދަދުތަކާއެކު ޑެމޯ.", "account": "އެކައުންޓުގެ ތަފްޞީލު", "accountSub": "ތިބާގެ ތަފްޞީލު، މަސައްކަތާއި ފޮތުގެ ސެޓިންގްސް.", "edit": "ތަފްޞީލު ބަދަލުކުރޭ", "bookCard": "ތިބާގެ ފޮތް، ތިބާގެ ތަފްޞީލު.", "bookCardSub": "މި ފޯނުގައި ސޭވްކުރެވިފައި. އިންޓަނެޓް ނެތިއްޔާވެސް ކުރިއަށްދޭ.", "personal": "ޝަޚްޞީ ތަފްޞީލު", "personalSub": "ތިބާގެ މުސާރަ ހިސާބު ދެނެގަތުމަށް.", "town": "ރަށް / އަތޮޅު", "notAdded": "އިތުރުކޮށްފައެއް ނުވޭ", "work": "މަސައްކަތުގެ ތަފްޞީލު", "workSub": "ރެކޯޑަށް ރަނގަޅު ގުޅުމެއް ބަހައްޓާ.", "workType": "މަސައްކަތުގެ ބާވަތް", "empName": "ވަޒީފާ ދޭ މީހާގެ ނަން", "empPhone": "ވަޒީފާ ދޭ މީހާގެ ފޯނު", "wages": "މުސާރަ ސެޓިންގްސް", "theme": "އަނދިރި މޯޑް", "dataSec": "ތިބާގެ ޑޭޓާ", "logout": "ލޮގް އައުޓް", "pin": "4 އަކުރުގެ PIN", "wrongLogin": "ފޯނު ނަންބަރު ނުވަތަ PIN ގޯސް", "noAccount": "މި ފޯނުގައި އަދި އެކައުންޓެއް ނެތް. ސައިން އަޕް ކުރޭ.", "none": "ނެތް"}, "ps": {"owed": "تاسو ته لا پاتې پیسې", "earned": "عاید", "paid": "ترلاسه شوي", "today": "نن", "full": "بشپړه ورځ", "half": "نیمه ورځ", "absent": "کار نشته", "employer": "کارګمارونکی", "addEmployer": "کارګمارونکی زیات کړئ", "name": "نوم", "phone": "د تلیفون شمېره", "rate": "ورځنۍ مزدوري", "save": "خوندي کړئ", "cancel": "لغوه", "calendar": "جنتري", "payments": "تادیات", "addPayment": "ترلاسه شوې پیسې زیاتې کړئ", "amount": "اندازه", "statement": "حساب", "home": "کور", "sendWA": "په WhatsApp یې ولېږئ", "copy": "لنډیز کاپي کړئ", "copied": "کاپي شو", "previewConfirm": "کارګمارونکی څه ویني", "confirmTitle": "ایا دا د کار ورځې او تادیات سم دي؟", "confirmBtn": "هو، سم دي", "wrong": "نه، یو څه غلط دي", "confirmed": "کارګمارونکي تایید کړل", "notConfirmed": "لا تایید شوي نه دي", "demo": "نمونه معلومات", "reset": "ټول معلومات ړنګ کړئ", "date": "نېټه", "listen": "واورئ", "noEmployer": "د پیل لپاره کارګمارونکی زیات کړئ", "resetQ": "د دې تلیفون ټول معلومات ړنګ شي؟", "yes": "هو، ړنګ یې کړئ", "saved": "خوندي شو", "fullDays": "بشپړې ورځې", "halfDays": "نیمې ورځې", "tapHint": "د بدلون لپاره په ورځ ټک وکړئ", "noPays": "لا هېڅ تادیه نشته", "markDay": "څومره کار مو وکړ؟", "disputed": "کارګمارونکي وویل یو څه غلط دي", "owedSpeak": "تاسو ته لا پاتې پیسې", "unit": "افغانۍ", "settings": "ترتیبات", "language": "ژبه", "currency": "پیسې", "voice": "غږ", "auto": "اتومات", "speed": "د خبرو چټکتیا", "testVoice": "غږ وازمویئ", "noVoice": "په دې تلیفون کې د دې ژبې غږ نشته", "close": "بند کړئ", "tagline": "ستاسو کار. ستاسو د مزدورۍ کتاب.", "dwb": "د ورځنۍ مزدورۍ کتاب", "login": "ننوتل", "signup": "نوم لیکنه", "tryDemo": "د نمونې معلوماتو سره یې وازمویئ", "savedDevice": "په تلیفون کې خوندي", "hear": "اندازه واورئ", "daysWorked": "د کار ورځې", "perDay": "ورځ", "glance": "د میاشتې لنډیز", "received": "ترلاسه شوي تادیات", "whatToday": "نن مو څه کار وکړ؟", "payHint": "د ترلاسه شویو پیسو حساب وساتئ.", "totalRec": "ټول ترلاسه شوي", "history": "د تادیاتو تاریخچه", "monthly": "میاشتنی حساب", "yourMonth": "ستاسو میاشت", "pending": "په تمه", "reply": "د کارګمارونکي ځواب (ډیمو)", "tryReply": "دې حساب ته یو ځواب وازمویئ.", "confirm": "تایید", "dispute": "اعتراض", "demoNote": "د نمونې شمېرو سره فعال ډیمو.", "account": "د حساب جزئیات", "accountSub": "ستاسو معلومات، کار او د کتاب ترتیبات.", "edit": "معلومات سم کړئ", "bookCard": "ستاسو کتاب، ستاسو معلومات.", "bookCardSub": "په دې تلیفون کې خوندي. له انټرنیټ پرته کار کوي.", "personal": "شخصي معلومات", "personalSub": "ستاسو د مزدورۍ حسابونو پېژندلو لپاره.", "town": "ښار / ولسوالي", "notAdded": "نه دی زیات شوی", "work": "د کار معلومات", "workSub": "د خپلو ریکارډونو لپاره سم اړیکه وساتئ.", "workType": "د کار ډول", "empName": "د کارګمارونکي نوم", "empPhone": "د کارګمارونکي تلیفون", "wages": "د مزدورۍ ترتیبات", "theme": "تیاره حالت", "dataSec": "ستاسو معلومات", "logout": "وتل", "pin": "څلور عددي PIN", "wrongLogin": "د تلیفون شمېره یا PIN غلط دی", "noAccount": "په دې تلیفون کې لا حساب نشته. مهرباني وکړئ نوم لیکنه وکړئ.", "none": "هیڅ"}, "prs": {"owed": "مبلغ باقی‌مانده برای شما", "earned": "درآمد", "paid": "دریافت شده", "today": "امروز", "full": "روز کامل", "half": "نیم روز", "absent": "بدون کار", "employer": "کارفرما", "addEmployer": "افزودن کارفرما", "name": "نام", "phone": "شماره تلفن", "rate": "مزد روزانه", "save": "ذخیره", "cancel": "لغو", "calendar": "تقویم", "payments": "پرداخت‌ها", "addPayment": "افزودن پولی که دریافت کردید", "amount": "مبلغ", "statement": "صورت حساب", "home": "خانه", "sendWA": "ارسال در WhatsApp", "copy": "کاپی خلاصه", "copied": "کاپی شد", "previewConfirm": "کارفرما چه می‌بیند", "confirmTitle": "آیا این روزهای کار و پرداخت‌ها درست است؟", "confirmBtn": "بلی، درست است", "wrong": "نخیر، چیزی اشتباه است", "confirmed": "کارفرما تأیید کرد", "notConfirmed": "هنوز تأیید نشده", "demo": "معلومات نمونه", "reset": "حذف همه معلومات", "date": "تاریخ", "listen": "بشنوید", "noEmployer": "برای شروع یک کارفرما اضافه کنید", "resetQ": "همه معلومات این تلفن حذف شود؟", "yes": "بلی، حذف شود", "saved": "ذخیره شد", "fullDays": "روزهای کامل", "halfDays": "نیم روزها", "tapHint": "برای تغییر روی یک روز بزنید", "noPays": "هنوز پرداختی نیست", "markDay": "چقدر کار کردید؟", "disputed": "کارفرما گفت چیزی اشتباه است", "owedSpeak": "مبلغ باقی‌مانده برای شما", "unit": "افغانی", "settings": "تنظیمات", "language": "زبان", "currency": "پول", "voice": "صدا", "auto": "خودکار", "speed": "سرعت صحبت", "testVoice": "آزمایش صدا", "noVoice": "صدای این زبان در این تلفن نیست", "close": "بستن", "tagline": "کار شما. کتاب مزد شما.", "dwb": "کتاب مزد روزانه", "login": "ورود", "signup": "ثبت نام", "tryDemo": "آزمایش با معلومات نمونه", "savedDevice": "در تلفن ذخیره شده", "hear": "شنیدن مبلغ", "daysWorked": "روزهای کار", "perDay": "روز", "glance": "خلاصه ماه", "received": "پرداخت‌های دریافتی", "whatToday": "امروز چه کار کردید؟", "payHint": "حساب پولی را که دریافت کردید نگه دارید.", "totalRec": "مجموع دریافتی", "history": "تاریخچه پرداخت‌ها", "monthly": "صورت حساب ماهانه", "yourMonth": "ماه شما", "pending": "در انتظار", "reply": "پاسخ کارفرما (نمایشی)", "tryReply": "یک پاسخ به این صورت حساب را امتحان کنید.", "confirm": "تأیید", "dispute": "اعتراض", "demoNote": "نمایش فعال با ارقام نمونه.", "account": "جزئیات حساب", "accountSub": "معلومات، کار و تنظیمات کتاب شما.", "edit": "ویرایش معلومات", "bookCard": "کتاب شما، معلومات شما.", "bookCardSub": "در این تلفن ذخیره شده. بدون انترنت کار می‌کند.", "personal": "معلومات شخصی", "personalSub": "برای شناسایی صورت حساب‌های مزد شما.", "town": "شهر / ولسوالی", "notAdded": "اضافه نشده", "work": "معلومات کار", "workSub": "تماس درست را با سوابق خود نگه دارید.", "workType": "نوع کار", "empName": "نام کارفرما", "empPhone": "تلفن کارفرما", "wages": "تنظیمات مزد", "theme": "حالت تاریک", "dataSec": "معلومات شما", "logout": "خروج", "pin": "PIN چهار رقمی", "wrongLogin": "شماره تلفن یا PIN اشتباه است", "noAccount": "هنوز حسابی در این تلفن نیست. لطفاً ثبت نام کنید.", "none": "هیچ"}};
+/* Phone voices to look for: p = real voices for the language, f = fallbacks that read the same script */
+const VOICE={en:{p:["en-in","en-lk","en-gb","en"],f:[]},si:{p:["si"],f:[]},ta:{p:["ta-lk","ta-in","ta"],f:[]},hi:{p:["hi"],f:[]},bn:{p:["bn-bd","bn-in","bn"],f:[]},ne:{p:["ne"],f:["hi"]},ur:{p:["ur-pk","ur-in","ur"],f:[]},dz:{p:["dz"],f:[]},dv:{p:["dv"],f:[]},ps:{p:["ps"],f:["fa"]},prs:{p:["fa-af","prs","fa"],f:[]}};
+/* Recorded audio clips: put MP3s in audio/<lang>/<key>.mp3 and list keys here, e.g. dz:["full","half","none","owedSpeak","unit"] */
+const CLIPS={};
+
+/* ===== STATE ===== */
+const KEY="padi-v3";
+const blank=()=>({lang:"en",cur:"LKR",curManual:false,voice:{},rate:0.85,theme:"",user:null,session:false,logs:[],pays:[],conf:{}});
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=k=>(L[S.lang]&&L[S.lang][k])||L.en[k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=iso(new Date());
+const F={full:1,half:.5,absent:0};
+const moneyTxt=n=>`${CUR[S.cur].sym} ${Math.round(n).toLocaleString("en-US")}`;
+const money=n=>`<span class="money">${esc(moneyTxt(n))}</span>`;
+const rtl=()=>LANGS[S.lang].dir==="rtl";
+function fmt(d,o){try{return d.toLocaleDateString(LANGS[S.lang].loc,o)}catch(e){return d.toLocaleDateString("en-GB",o)}}
+const fmtMonth=d=>fmt(d,{month:"long",year:"numeric"});
+const fmtDay=s=>fmt(parse(s),{weekday:"long",day:"numeric",month:"long"});
+const fmtShort=s=>fmt(parse(s),{day:"numeric",month:"short",year:"numeric"});
+let view=S.session&&S.user?"home":"splash",cur=today,calM=new Date(),stM=new Date(),payM=new Date();
+calM.setDate(1);stM.setDate(1);payM.setDate(1);
+
+/* simple PIN hash (prototype only, not real security) */
+function hashPin(pin,salt){let h=2166136261;for(const c of salt+":"+pin){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)}
+
+/* ===== ICONS ===== */
+const I={
+sprig:'<svg viewBox="0 0 96 96"><path d="M30 84 C 44 64, 52 40, 64 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="#F0A13A">'+[[60,22,-30],[56,32,-28],[52,42,-24],[48,52,-20],[44,62,-16]].map(([x,y,r])=>`<ellipse cx="${x+7}" cy="${y}" rx="8" ry="4.5" transform="rotate(${r} ${x+7} ${y})"/><ellipse cx="${x-6}" cy="${y+3}" rx="8" ry="4.5" transform="rotate(${-r-40} ${x-6} ${y+3})"/>`).join("")+'</g><path d="M22 86 H 58" stroke="#F0A13A" stroke-width="5" stroke-linecap="round"/></svg>',
+full:'<svg viewBox="0 0 32 32"><g stroke="#F0A13A" stroke-width="2.4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="16" y1="2.5" x2="16" y2="6" transform="rotate(${a} 16 16)"/>`).join("")+'</g><circle cx="16" cy="16" r="7" fill="#F0A13A"/></svg>',
+half:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="none" stroke="#F0A13A" stroke-width="2"/><path d="M16 9a7 7 0 0 0 0 14z" fill="#F0A13A"/><g stroke="#F0A13A" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="16" x2="6.5" y2="16"/><line x1="6.5" y1="6.5" x2="9" y2="9"/><line x1="6.5" y1="25.5" x2="9" y2="23"/></g></svg>',
+absent:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="10"/><line x1="11" y1="16" x2="21" y2="16" stroke-linecap="round"/></svg>',
+speak:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>',
+user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 12h6M11 9c3 0 3 6 0 6l4 3"/></svg>',
+doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h8M9 16h8"/></svg>',
+wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.5-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3 0 .2 0 .8-.2 1.4z"/></svg>'};
+
+/* ===== VOICE ENGINE ===== */
+const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+let VOICES=[];
+function loadVoices(){if(!synth)return;VOICES=synth.getVoices()||[];if(view==="acct")render()}
+if(synth){loadVoices();try{synth.addEventListener("voiceschanged",loadVoices)}catch(e){synth.onvoiceschanged=loadVoices}}
+const vlang=v=>(v.lang||"").replace("_","-").toLowerCase();
+const tagMatch=(v,tag)=>{const l=vlang(v);return l===tag||l.startsWith(tag+"-")};
+const quality=v=>(/google|natural|neural|enhanced|premium|online/i.test(v.name)?2:0)+(v.localService?1:0);
+function pickVoice(lang){
+  if(!VOICES.length)return null;
+  const chosen=S.voice[lang]&&VOICES.find(v=>v.voiceURI===S.voice[lang]);if(chosen)return{v:chosen,fallback:false};
+  const cfg=VOICE[lang];
+  for(const [list,fb] of [[cfg.p,false],[cfg.f,true]])for(const tag of list){const m=VOICES.filter(v=>tagMatch(v,tag)).sort((a,b)=>quality(b)-quality(a));if(m.length)return{v:m[0],fallback:fb}}
+  return null;
+}
+let sayId=0,audioEl=null;
+function stopSpeech(){sayId++;try{synth&&synth.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}}
+function utter(text){const pv=pickVoice(S.lang);if(!pv)return null;const u=new SpeechSynthesisUtterance(text);u.voice=pv.v;u.lang=pv.v.lang;u.rate=S.rate;return u}
+const partText=p=>p.key?t(p.key):String(Math.round(p.num));
+function say(parts){
+  stopSpeech();const clip=new Set(CLIPS[S.lang]||[]);
+  if(!parts.some(p=>p.key&&clip.has(p.key))){
+    if(!synth){toast(t("noVoice"));return}
+    const u=utter(parts.map(partText).join(", "));if(!u){toast(t("noVoice"));return}
+    synth.speak(u);return;
+  }
+  (async id=>{for(const p of parts){if(id!==sayId)return;
+    if(p.key&&clip.has(p.key))await new Promise(r=>{audioEl=new Audio(`audio/${S.lang}/${p.key}.mp3`);audioEl.onended=r;audioEl.onerror=r;audioEl.play().catch(r)});
+    else{const u=synth&&utter(partText(p));if(u)await new Promise(r=>{u.onend=r;u.onerror=r;synth.speak(u)})}}})(sayId);
+}
+
+/* ===== DATA HELPERS ===== */
+const U=()=>S.user||{};
+const logOf=d=>S.logs.find(l=>l.date===d);
+const amtFor=st=>st==="full"?(+U().fullRate||0):st==="half"?(+U().halfRate||0):0;
+function setLog(d,st){S.logs=S.logs.filter(l=>l.date!==d);if(st)S.logs.push({date:d,st,amt:amtFor(st)});store();render()}
+function totals(month){
+  const ls=S.logs.filter(l=>!month||l.date.startsWith(month)),ps=S.pays.filter(p=>!month||p.date.startsWith(month));
+  const earned=ls.reduce((a,l)=>a+(l.amt??0),0),paid=ps.reduce((a,p)=>a+p.amt,0);
+  return{earned,paid,owed:earned-paid,days:ls.reduce((a,l)=>a+F[l.st],0),full:ls.filter(l=>l.st==="full").length,half:ls.filter(l=>l.st==="half").length};
+}
+const mkey=d=>iso(d).slice(0,7);
+function toast(m){const el=$("toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2200)}
+const daysTxt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+
+/* ===== LANGUAGE & THEME ===== */
+function applyLang(){
+  const lg=LANGS[S.lang];document.documentElement.lang=S.lang;document.documentElement.dir=lg.dir;
+  document.documentElement.style.setProperty("--script",lg.font?`"${lg.font}"`:'"Inter"');
+  $("scriptFont").href=lg.font?`https://fonts.googleapis.com/css2?family=${lg.font.replace(/ /g,"+")}:wght@400;600;700&display=swap`:"";
+  if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+}
+function setLang(k){if(!LANGS[k])return;stopSpeech();S.lang=k;if(!S.curManual)S.cur=LANGS[k].cur;store();render()}
+const isDark=()=>S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+const langSelect=id=>`<select class="pill" id="${id}" aria-label="Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===S.lang?"selected":""}>${esc(v.name)}</option>`).join("")}</select>`;
+function header(){return `<header class="top"><div class="brand"><b>Padi</b><small>${esc(t("tagline"))}</small></div><div class="tools">${langSelect("langSel")}<button class="ibtn" data-act="theme" aria-label="${esc(t("theme"))}">${isDark()?I.moon:I.sun}</button><button class="ibtn" data-act="acct" aria-label="${esc(t("account"))}">${I.user}</button></div></header>`}
+const arrows=()=>rtl()?["›","‹"]:["‹","›"];
+
+/* ===== SCREENS ===== */
+function vSplash(){
+  return `<div class="splash"><div style="position:absolute;top:14px;inset-inline-end:14px">${langSelect("langSel")}</div>
+  <div class="logo">${I.sprig}</div><div class="name">Padi</div><div class="dwb">${esc(t("dwb"))}</div><div class="sub" style="margin:0">${esc(t("tagline"))}</div>
+  <div class="acts"><button class="btn out" data-go="login">${esc(t("login"))}</button><button class="btn" data-go="signup">${esc(t("signup"))}</button><button class="link" data-act="demoLogin">${esc(t("tryDemo"))}</button></div></div>`;
+}
+function vSignup(){
+  return `<div class="authwrap"><button class="link" data-go="splash">${arrows()[0]} Padi</button><h1>${esc(t("signup"))}</h1><p class="sub">${esc(t("tagline"))}</p>
+  <form id="fSignup" class="stack">
+  <label>${esc(t("name"))}<input id="suName" required autocomplete="name"></label>
+  <label>${esc(t("phone"))}<input id="suPhone" required type="tel" inputmode="tel" dir="ltr" autocomplete="tel"></label>
+  <label>${esc(t("pin"))}<input id="suPin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" dir="ltr"></label>
+  <label>${esc(t("empName"))}<input id="suEmp"></label>
+  <label>${esc(t("rate"))} (${esc(CUR[S.cur].sym)})<input id="suRate" required type="number" min="1" inputmode="numeric" dir="ltr"></label>
+  <div class="err" id="err"></div><button class="btn" type="submit">${esc(t("signup"))}</button></form>
+  <p class="note"><button class="link" data-go="login">${esc(t("login"))}</button></p></div>`;
+}
+function vLogin(){
+  return `<div class="authwrap"><button class="link" data-go="splash">${arrows()[0]} Padi</button><h1>${esc(t("login"))}</h1><p class="sub">${esc(t("tagline"))}</p>
+  <form id="fLogin" class="stack">
+  <label>${esc(t("phone"))}<input id="liPhone" required type="tel" inputmode="tel" dir="ltr" autocomplete="tel"></label>
+  <label>${esc(t("pin"))}<input id="liPin" required inputmode="numeric" maxlength="4" type="password" dir="ltr"></label>
+  <div class="err" id="err">${S.user?"":esc(t("noAccount"))}</div><button class="btn" type="submit">${esc(t("login"))}</button></form>
+  <p class="note"><button class="link" data-go="signup">${esc(t("signup"))}</button> · <button class="link" data-act="demoLogin">${esc(t("tryDemo"))}</button></p></div>`;
+}
+function vHome(){
+  const now=new Date(),mk=mkey(now),T=totals(mk),A=totals(),l=logOf(cur),st=l&&l.st,[pa,na]=arrows();
+  return `${header()}<main>
+  <div class="mh"><b>${esc(fmtMonth(now))}</b><span class="saved">● ${esc(t("savedDevice"))}</span></div>
+  <section class="owed"><div class="k">${esc(t("owed"))}</div><div class="v">${money(A.owed)}</div>
+  <div class="s">${esc(daysTxt(A.days))} ${esc(t("daysWorked"))} · ${money(U().fullRate||0)} / ${esc(t("perDay"))}</div>
+  <button class="hear" data-act="hear">${I.speak}${esc(t("hear"))}</button></section>
+  <div class="qhead"><div><h2>${esc(cur===today?t("whatToday"):t("markDay"))}</h2><small>${esc(fmtDay(cur))}</small></div>
+  <div class="dnav"><button data-shift="-1" aria-label="Previous day">${pa}</button><button data-shift="1" aria-label="Next day" ${cur>=today?"disabled":""}>${na}</button></div></div>
+  <div class="marks">${[["full","full"],["half","half"],["absent","none"]].map(([k,lab])=>`<button class="mark ${st===k?"on":""}" data-mark="${k}" aria-pressed="${st===k}">${I[k]}${esc(t(lab))}</button>`).join("")}</div>
+  <section class="card"><h3>${esc(t("glance"))}</h3>
+  <div class="row"><span>${esc(t("daysWorked"))}</span><b>${esc(daysTxt(T.days))}</b></div>
+  <div class="row"><span>${esc(t("earned"))}</span><b>${money(T.earned)}</b></div>
+  <div class="row"><span>${esc(t("received"))}</span><b>${money(T.paid)}</b></div></section></main>`;
+}
+function vCal(){
+  const y=calM.getFullYear(),m=calM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),T=totals(mkey(calM)),[pa,na]=arrows();
+  const dows=[...Array(7)].map((_,i)=>fmt(new Date(2024,0,1+i),{weekday:"narrow"}));
+  let cells=[...Array(first)].map(()=>'<div class="cell blank"></div>');
+  for(let d=1;d<=n;d++){const ds=iso(new Date(y,m,d)),x=logOf(ds);cells.push(`<button class="cell ${x?x.st:""} ${ds===today?"today":""}" ${ds>today?"disabled":""} data-cycle="${ds}" aria-label="${esc(fmtShort(ds))} ${x?esc(t(x.st)):""}">${d}</button>`)}
+  return `${header()}<main><h1>${esc(t("calendar"))}</h1><p class="sub">${esc(t("tapHint"))}</p>
+  <section class="card"><div class="cnav"><button data-cm="-1" aria-label="Previous month">${pa}</button><b>${esc(fmtMonth(calM))}</b><button data-cm="1" aria-label="Next month">${na}</button></div>
+  <div class="grid">${dows.map(d=>`<div class="dow">${esc(d)}</div>`).join("")}${cells.join("")}</div>
+  <div class="legend"><span><i style="background:var(--g)"></i>${esc(t("full"))}</span><span><i style="background:var(--orange)"></i>${esc(t("half"))}</span><span><i style="background:var(--line)"></i>${esc(t("none"))}</span></div></section>
+  <section class="card"><div class="row"><span>${esc(t("daysWorked"))}</span><b>${esc(daysTxt(T.days))}</b></div>
+  <p class="hint" style="margin:0">${esc(t("full"))} = 1 · ${esc(t("half"))} = 0.5</p></section></main>`;
+}
+function vPay(){
+  const mk=mkey(payM),T=totals(mk),ps=S.pays.filter(p=>p.date.startsWith(mk)).sort((a,b)=>b.date.localeCompare(a.date)),[pa,na]=arrows();
+  return `${header()}<main><h1>${esc(t("payments"))}</h1><p class="sub">${esc(t("payHint"))}</p>
+  <section class="mint"><div class="cnav" style="margin:0"><button data-pm="-1" aria-label="Previous month">${pa}</button><span class="k">${esc(t("totalRec"))} · ${esc(fmtMonth(payM))}</span><button data-pm="1" aria-label="Next month">${na}</button></div><div class="v">${money(T.paid)}</div></section>
+  <section class="card"><h3>${esc(t("history"))}</h3>${ps.length?`<div>${ps.map(p=>`<div class="prow"><span>${esc(fmtShort(p.date))}</span><span style="display:flex;gap:10px;align-items:center"><b>${money(p.amt)}</b><button class="del" data-delpay="${esc(p.id)}" aria-label="Delete">×</button></span></div>`).join("")}</div>`:`<p class="hint">${esc(t("noPays"))}</p>`}</section>
+  <section class="card"><h3>${esc(t("addPayment"))}</h3>
+  <form id="fPay" class="stack" style="margin-top:8px"><div class="amtin"><span>${esc(CUR[S.cur].sym)}</span><input id="amt" type="number" min="1" inputmode="numeric" dir="ltr" placeholder="${esc(t("amount"))}" required aria-label="${esc(t("amount"))}"></div>
+  <input id="pdate" type="date" value="${today}" max="${today}" required aria-label="${esc(t("date"))}">
+  <button class="btn" type="submit">${esc(t("addPayment"))}</button></form></section></main>`;
+}
+function summaryText(){
+  const mk=mkey(stM),T=totals(mk),u=U();
+  return `Padi — ${t("monthly")}: ${fmtMonth(stM)}\n${u.name||""}${u.employer?" · "+u.employer:""}\n${t("daysWorked")}: ${daysTxt(T.days)} (${t("fullDays")} ${T.full}, ${t("halfDays")} ${T.half})\n${t("earned")}: ${moneyTxt(T.earned)}\n${t("paid")}: ${moneyTxt(T.paid)}\n${t("owed")}: ${moneyTxt(T.owed)}`;
+}
+function vStmt(){
+  const mk=mkey(stM),T=totals(mk),c=S.conf[mk],[pa,na]=arrows();
+  let ph=(U().employerPhone||"").replace(/\D/g,"");if(ph.startsWith("0"))ph=CUR[S.cur].cc+ph.slice(1);
+  const wa=`https://wa.me/${ph}?text=${encodeURIComponent(summaryText())}`;
+  const badge=c?(c.ok?`<span class="badge ok">✓ ${esc(t("confirmed"))}</span>`:`<span class="badge no">${esc(t("dispute"))}</span>`):`<span class="badge">${esc(t("pending"))}</span>`;
+  return `${header()}<main><h1>${esc(t("monthly"))}</h1><div class="cnav"><button data-sm="-1" aria-label="Previous month">${pa}</button><b>${esc(fmtMonth(stM))}</b><button data-sm="1" aria-label="Next month">${na}</button></div>
+  <section class="card"><div class="row" style="border:0"><h3>${esc(t("yourMonth"))}</h3>${badge}</div>
+  <div class="row"><span>${esc(t("daysWorked"))}</span><b>${esc(daysTxt(T.days))}</b></div>
+  <div class="row"><span>${esc(t("earned"))}</span><b>${money(T.earned)}</b></div>
+  <div class="row"><span>${esc(t("paid"))}</span><b>${money(T.paid)}</b></div>
+  <div class="row tot"><span>${esc(t("owed"))}</span><b>${money(T.owed)}</b></div>
+  ${c?`<p class="hint" style="margin:6px 0 0">${esc(c.ok?t("confirmed"):t("disputed"))} · ${esc(fmtShort(c.on))}</p>`:""}</section>
+  <div class="stack" style="margin-bottom:14px"><a class="btn" style="background:#1F8F4E" href="${esc(wa)}" target="_blank" rel="noopener">${I.wa}${esc(t("sendWA"))}</a><button class="btn ghost" data-act="copy">${esc(t("copy"))}</button></div>
+  <section class="card"><h3>${esc(t("reply"))}</h3><p class="hint">${esc(t("tryReply"))}</p>
+  <div class="two"><button class="btn" data-reply="1">✓ ${esc(t("confirm"))}</button><button class="btn out" data-reply="0">${esc(t("dispute"))}</button></div></section>
+  <p class="note">${esc(t("demoNote"))}</p></main>`;
+}
+function vAcct(){
+  const u=U(),val=x=>x?`<b>${esc(x)}</b>`:`<span class="na">${esc(t("notAdded"))}</span>`;
+  const pv=pickVoice(S.lang),cfg=VOICE[S.lang],tags=[...cfg.p,...cfg.f];
+  const own=VOICES.filter(v=>tags.some(tg=>tagMatch(v,tg))),others=VOICES.filter(v=>!own.includes(v));
+  const opt=v=>`<option value="${esc(v.voiceURI)}" ${S.voice[S.lang]===v.voiceURI?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`;
+  let vs;
+  if(!synth)vs=`<div class="vinfo warn">This browser cannot speak. Use Chrome on Android, or add recorded clips (CLIPS in the code).</div>`;
+  else if(!VOICES.length)vs=`<div class="vinfo warn">Loading voices…</div>`;
+  else if(!pv)vs=`<div class="vinfo warn"><b>${esc(t("noVoice"))}.</b><br>Android: Settings → System → Languages → Text-to-speech → Google → Install voice data.</div>`;
+  else if(pv.fallback)vs=`<div class="vinfo warn">${esc(pv.v.name)} (${esc(pv.v.lang)}) – closest available voice.</div>`;
+  else vs=`<div class="vinfo good">${esc(t("voice"))}: <b>${esc(pv.v.name)}</b> (${esc(pv.v.lang)})</div>`;
+  return `${header()}<main><h1>${esc(t("account"))}</h1><p class="sub">${esc(t("accountSub"))}</p>
+  <div class="stack" style="margin-bottom:14px"><button class="btn" data-act="edit">${esc(t("edit"))}</button></div>
+  <section class="gcard"><b>${esc(t("bookCard"))}</b><span>${esc(t("bookCardSub"))}</span></section>
+  <section class="card"><h3>${esc(t("personal"))}</h3><p class="hint">${esc(t("personalSub"))}</p>
+  <div class="row"><span>${esc(t("name"))}</span>${val(u.name)}</div><div class="row"><span>${esc(t("phone"))}</span>${val(u.phone)}</div><div class="row"><span>${esc(t("town"))}</span>${val(u.town)}</div></section>
+  <section class="card"><h3>${esc(t("work"))}</h3><p class="hint">${esc(t("workSub"))}</p>
+  <div class="row"><span>${esc(t("workType"))}</span>${val(u.workType)}</div><div class="row"><span>${esc(t("empName"))}</span>${val(u.employer)}</div><div class="row"><span>${esc(t("empPhone"))}</span>${val(u.employerPhone)}</div></section>
+  <section class="card"><h3>${esc(t("wages"))}</h3>
+  <div class="row"><span>${esc(t("full"))}</span><b>${money(u.fullRate||0)}</b></div><div class="row"><span>${esc(t("half"))}</span><b>${money(u.halfRate||0)}</b></div></section>
+  <section class="card"><h3>${esc(t("settings"))}</h3><div class="stack" style="margin-top:8px">
+  <label>${esc(t("language"))}${langSelect("setLang")}</label>
+  <label>${esc(t("currency"))}<select id="setCur">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===S.cur?"selected":""}>${esc(v.sym)} · ${esc(v.label)}</option>`).join("")}</select></label>
+  <label>${esc(t("voice"))}<select id="setVoice"><option value="">${esc(t("auto"))}</option>${own.length?`<optgroup label="${esc(LANGS[S.lang].name)}">${own.map(opt).join("")}</optgroup>`:""}${others.length?`<optgroup label="Other">${others.map(opt).join("")}</optgroup>`:""}</select></label>
+  ${vs}
+  <label>${esc(t("speed"))}<input id="setRate" type="range" min="0.6" max="1.2" step="0.05" value="${S.rate}"></label>
+  <button class="btn ghost" data-act="testVoice">${I.speak}${esc(t("testVoice"))}</button>
+  <div class="switch"><span>${esc(t("theme"))}</span><input type="checkbox" id="setDark" ${isDark()?"checked":""}></div></div></section>
+  <section class="card"><h3>${esc(t("dataSec"))}</h3><div class="stack" style="margin-top:8px"><button class="btn ghost" data-act="demo">${esc(t("demo"))}</button><button class="btn ghost" data-act="reset" style="color:var(--red)">${esc(t("reset"))}</button></div></section>
+  <button class="btn out" data-act="logout">${esc(t("logout"))}</button></main>`;
+}
+
+/* ===== RENDER ===== */
+const TABS=[["home","home","home"],["cal","calendar","cal"],["pay","payments","pay"],["stmt","statement","doc"]];
+function render(){
+  applyLang();
+  if(["home","cal","pay","stmt","acct"].includes(view)&&!(S.session&&S.user))view="splash";
+  $("app").innerHTML=({splash:vSplash,signup:vSignup,login:vLogin,home:vHome,cal:vCal,pay:vPay,stmt:vStmt,acct:vAcct}[view])();
+  const inApp=!["splash","signup","login"].includes(view);
+  $("tabs").hidden=!inApp;
+  $("tabsIn").innerHTML=TABS.map(([v,k,ic])=>`<button class="${view===v?"on":""}" data-view="${v}" ${view===v?'aria-current="page"':""}>${I[ic]}${esc(t(k))}</button>`).join("");
+  bindForms();
+}
+function bindForms(){
+  const su=$("fSignup");
+  if(su)su.addEventListener("submit",ev=>{ev.preventDefault();
+    const pin=$("suPin").value.trim(),phone=$("suPhone").value.trim(),rate=Number($("suRate").value);
+    if(!/^\d{4}$/.test(pin)){$("err").textContent=t("pin");return}
+    if(!$("suName").value.trim()||!phone||!(rate>0))return;
+    const salt=String(Date.now());
+    S.user={name:$("suName").value.trim(),phone,town:"",workType:"",employer:$("suEmp").value.trim(),employerPhone:"",fullRate:rate,halfRate:Math.round(rate/2),salt,pin:hashPin(pin,salt)};
+    S.logs=[];S.pays=[];S.conf={};S.session=true;store();view="home";render();toast(t("saved"))});
+  const li=$("fLogin");
+  if(li)li.addEventListener("submit",ev=>{ev.preventDefault();const u=S.user;
+    if(!u){$("err").textContent=t("noAccount");return}
+    const norm=p=>p.replace(/\D/g,"").replace(/^0+/,"");
+    if(norm($("liPhone").value)===norm(u.phone)&&hashPin($("liPin").value.trim(),u.salt)===u.pin){S.session=true;store();view="home";render()}
+    else $("err").textContent=t("wrongLogin")});
+  const fp=$("fPay");
+  if(fp)fp.addEventListener("submit",ev=>{ev.preventDefault();const a=Number($("amt").value);if(!(a>0))return;
+    S.pays.push({id:"p"+Date.now(),date:$("pdate").value,amt:a});store();render();toast(t("saved"))});
+}
+function openSheet(h){$("sheetBody").innerHTML=h;$("sheet").classList.add("open")}
+function closeSheet(){$("sheet").classList.remove("open")}
+function editSheet(){
+  const u=U(),f=(id,lab,v,type="text",extra="")=>`<label>${esc(lab)}<input id="${id}" type="${type}" value="${esc(v??"")}" ${extra}></label>`;
+  openSheet(`<h1 style="margin-top:0">${esc(t("edit"))}</h1><form id="fEdit" class="stack">
+  <h3 style="margin:6px 0 0">${esc(t("personal"))}</h3>${f("eName",t("name"),u.name,"text","required")}${f("ePhone",t("phone"),u.phone,"tel",'dir="ltr" required')}${f("eTown",t("town"),u.town)}
+  <h3 style="margin:6px 0 0">${esc(t("work"))}</h3>${f("eType",t("workType"),u.workType)}${f("eEmp",t("empName"),u.employer)}${f("eEmpPh",t("empPhone"),u.employerPhone,"tel",'dir="ltr"')}
+  <h3 style="margin:6px 0 0">${esc(t("wages"))}</h3>${f("eFull",`${t("full")} (${CUR[S.cur].sym})`,u.fullRate,"number",'min="1" required dir="ltr"')}${f("eHalf",`${t("half")} (${CUR[S.cur].sym})`,u.halfRate,"number",'min="0" required dir="ltr"')}
+  <button class="btn" type="submit">${esc(t("save"))}</button><button class="btn ghost" type="button" data-act="close">${esc(t("cancel"))}</button></form>`);
+  $("fEdit").addEventListener("submit",ev=>{ev.preventDefault();
+    Object.assign(S.user,{name:$("eName").value.trim(),phone:$("ePhone").value.trim(),town:$("eTown").value.trim(),workType:$("eType").value.trim(),employer:$("eEmp").value.trim(),employerPhone:$("eEmpPh").value.trim(),fullRate:Number($("eFull").value)||0,halfRate:Number($("eHalf").value)||0});
+    store();closeSheet();render();toast(t("saved"))});
+}
+function sampleData(){
+  const salt="demo";
+  S.user={name:"Kamal Perera",phone:"0771234567",town:"Colombo",workType:"Construction",employer:"Silva Constructions",employerPhone:"0712345678",fullRate:2500,halfRate:1250,salt,pin:hashPin("1234",salt)};
+  S.logs=[];S.pays=[];S.conf={};
+  const d0=new Date();
+  for(let i=29;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);if(d.getDay()===0)continue;
+    const st=i%11===3||i%13===7?"half":i%17===5?"absent":"full";S.logs.push({date:iso(d),st,amt:st==="full"?2500:st==="half"?1250:0})}
+  [[5,7000],[12,12000],[19,15000],[26,10000]].forEach(([n,a],k)=>{const d=new Date(d0);d.setDate(d.getDate()-n);S.pays.push({id:"p"+k,date:iso(d),amt:a})});
+  S.session=true;
+  const cnt={};S.logs.forEach(l=>{const k=l.date.slice(0,7);cnt[k]=(cnt[k]||0)+1});
+  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best){const [y,m]=best.split('-').map(Number);[calM,stM,payM].forEach(d=>{d.setFullYear(y,m-1,1)})}
+  store();
+}
+
+/* ===== EVENTS ===== */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button,a");if(!b)return;const D=b.dataset;
+  if(D.go){view=D.go;render();scrollTo(0,0);return}
+  if(D.view){view=D.view;render();scrollTo(0,0);return}
+  if(D.mark){const l=logOf(cur),off=l&&l.st===D.mark;setLog(cur,off?null:D.mark);if(!off)say([{key:D.mark==="absent"?"none":D.mark}]);return}
+  if(D.shift){const d=parse(cur);d.setDate(d.getDate()+Number(D.shift));if(iso(d)<=today){cur=iso(d);render()}return}
+  if(D.cycle){const o=[null,"full","half","absent"],l=logOf(D.cycle);setLog(D.cycle,o[(o.indexOf(l?l.st:null)+1)%4]);return}
+  if(D.cm){calM.setMonth(calM.getMonth()+Number(D.cm));render();return}
+  if(D.pm){payM.setMonth(payM.getMonth()+Number(D.pm));render();return}
+  if(D.sm){stM.setMonth(stM.getMonth()+Number(D.sm));render();return}
+  if(D.delpay){S.pays=S.pays.filter(p=>p.id!==D.delpay);store();render();return}
+  if(D.reply){S.conf[mkey(stM)]={ok:D.reply==="1",on:today};store();render();toast(D.reply==="1"?t("confirmed"):t("disputed"));return}
+  if(D.yesReset){S.logs=[];S.pays=[];S.conf={};store();closeSheet();render();return}
+  switch(D.act){
+    case "theme":S.theme=isDark()?"light":"dark";store();render();break;
+    case "acct":view="acct";render();scrollTo(0,0);break;
+    case "edit":editSheet();break;
+    case "close":closeSheet();break;
+    case "hear":{const A=totals(),parts=[{key:"owedSpeak"},{num:A.owed}];if(S.cur===LANGS[S.lang].cur)parts.push({key:"unit"});say(parts);break}
+    case "testVoice":say([{key:"owedSpeak"},{num:13500},{key:"unit"}]);break;
+    case "copy":try{navigator.clipboard.writeText(summaryText()).then(()=>toast(t("copied")),()=>{})}catch(e){}break;
+    case "demo":sampleData();render();toast(t("saved"));break;
+    case "demoLogin":sampleData();view="home";render();break;
+    case "logout":stopSpeech();S.session=false;store();view="splash";render();break;
+    case "reset":openSheet(`<h1 style="margin-top:0">${esc(t("resetQ"))}</h1><div class="stack"><button class="btn warn" data-yes-reset="1">${esc(t("yes"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);break;
+  }
+});
+document.addEventListener("change",ev=>{const el=ev.target;
+  if(el.id==="langSel"||el.id==="setLang"){setLang(el.value);return}
+  if(el.id==="setCur"){S.cur=el.value;S.curManual=true;store();render();return}
+  if(el.id==="setVoice"){if(el.value)S.voice[S.lang]=el.value;else delete S.voice[S.lang];store();render();return}
+  if(el.id==="setRate"){S.rate=Number(el.value)||0.85;store();return}
+  if(el.id==="setDark"){S.theme=el.checked?"dark":"light";store();render();return}
+});
+$("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeSheet()});
+if(!LANGS[S.lang])S.lang="en";if(!CUR[S.cur])S.cur=LANGS[S.lang].cur;
+render();
+}
+</script>
+</body>
+</html>
